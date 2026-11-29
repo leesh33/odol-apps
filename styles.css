@@ -406,6 +406,7 @@ img { max-width: 100%; display: block; }
 .badge.review { background: #FBF0D9; color: #875800; }
 .badge.soon { background: #EEF0F3; color: #4A5260; }
 .badge.web { background: #E4F0EE; color: #0E6156; }
+.badge.dev { background: #EEEBFB; color: #5443A8; }
 
 .desc {
   margin: 14px 0 0;

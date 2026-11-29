@@ -5,7 +5,7 @@ URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8123/"
 PREFIX = sys.argv[2] if len(sys.argv) > 2 else "local"
 OUT = "/workspace/browser"
 os.makedirs(OUT, exist_ok=True)
-TARGETS = ["삼국 한 턴", "더코"]
+TARGETS = ["삼국 한 턴", "더코", "테이크원"]
 res = {}
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
