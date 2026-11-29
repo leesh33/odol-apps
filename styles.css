@@ -16,6 +16,8 @@
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
+#apps, #about { scroll-margin-top: calc(var(--header-h) + 18px); }
+
 body {
   margin: 0;
   background: var(--bg);
