@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden;
+    background: #F6F5F1;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    color: #14150F;
+    display: flex; align-items: center; gap: 56px;
+    padding: 0 72px 0 72px;
+  }
+  .left { width: 505px; flex: none; }
+  .mark { width: 34px; height: 34px; border-radius: 10px; background: #14150F; position: relative; margin-bottom: 26px; }
+  .mark::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #D8FF3E; }
+  .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #706F65; margin-bottom: 14px; }
+  h1 { font-size: 76px; font-weight: 800; letter-spacing: -.045em; line-height: 1.04; }
+  .sub { margin-top: 20px; font-size: 24px; font-weight: 600; color: #4A4A42; letter-spacing: -.02em; }
+  .handle { margin-top: 34px; font-size: 18px; color: #706F65; font-weight: 600; }
+  .right { display: flex; gap: 16px; align-items: center; }
+  .phone { width: 152px; padding: 5px; border-radius: 26px; background: #101215;
+           box-shadow: 0 24px 48px -22px rgba(20,21,15,.5); }
+  .phone img { width: 100%; border-radius: 21px; display: block; }
+  .icons { display: flex; margin-top: 30px; }
+  .icons img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 3px #F6F5F1; }
+  .icons img + img { margin-left: -6px; }
+  .phone.two { position: relative; top: -14px; }
+  .phone.three { position: relative; top: 16px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="mark"></div>
+    <p class="eyebrow">Side projects · 2026</p>
+    <h1>만든 것들</h1>
+    <p class="sub">기획부터 출시까지, 앱 일곱.</p>
+    <p class="handle">@odol</p>
+    <div class="icons">
+      <img src="file:///workspace/app-showcase-web/assets/icons/life-turn.png">
+      <img src="file:///workspace/app-showcase-web/assets/icons/samguk.png">
+      <img src="file:///workspace/app-showcase-web/assets/icons/reelpin.png">
+      <img src="file:///workspace/app-showcase-web/assets/icons/deoco.png">
+      <img src="file:///workspace/app-showcase-web/assets/icons/takeone.svg">
+      <img src="file:///workspace/app-showcase-web/assets/icons/ggoripin.png">
+      <img src="file:///workspace/app-showcase-web/assets/icons/sokboine.png">
+    </div>
+  </div>
+  <div class="right">
+    <div class="phone"><img src="file:///workspace/app-showcase-web/assets/shots/life-turn.webp"></div>
+    <div class="phone two"><img src="file:///workspace/app-showcase-web/assets/shots/samguk.webp"></div>
+    <div class="phone three"><img src="file:///workspace/app-showcase-web/assets/shots/reelpin.webp"></div>
+  </div>
+</body>
+</html>
