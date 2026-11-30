@@ -227,9 +227,21 @@ with sync_playwright() as p:
                 : document.querySelector('.site-header').getBoundingClientRect().bottom;
             window.scrollTo(0, Math.max(0, top - extra - 20)); }""")
         pg.wait_for_timeout(400)
-        print(name, "SHOT", shot_state, pg.evaluate("() => Math.round(window.scrollY)"), flush=True)
-        pg.query_selector(".card").screenshot(path=os.path.join(OUT, "%s-wide-card-%s.png" % (PREFIX, name)))
+        for _ in range(3):
+            fixed = pg.evaluate("""() => { const c = document.querySelector('.card').getBoundingClientRect();
+                const f = document.querySelector('.filters');
+                const need = (getComputedStyle(f).position === 'sticky'
+                    ? f.getBoundingClientRect().bottom
+                    : document.querySelector('.site-header').getBoundingClientRect().bottom) + 20;
+                if (Math.abs(c.top - need) > 2) { window.scrollBy(0, c.top - need); return false; }
+                return true; }""")
+            pg.wait_for_timeout(250)
+            if fixed:
+                break
+        print(name, "SHOT", shot_state, pg.evaluate("() => Math.round(window.scrollY)"),
+              "card_top", pg.evaluate("() => Math.round(document.querySelector('.card').getBoundingClientRect().top)"), flush=True)
         pg.screenshot(path=os.path.join(OUT, "%s-wide-swipe-%s.png" % (PREFIX, name)))
+        pg.query_selector(".card").screenshot(path=os.path.join(OUT, "%s-wide-card-%s.png" % (PREFIX, name)))
 
         out = collect(pg, cerr, perr, failed, resp)
         out.update({"geometry": geo, "swipe": swipe_test,
