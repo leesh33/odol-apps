@@ -109,10 +109,14 @@
                 <p class="meta">게임 · Life Turn</p>
               </div>
             </div>
-            <p class="desc">한 달에 한 번, 인생을 한 칸씩. 1세부터 80세까지 살아보는 턴제 인생 시뮬레이션.</p>
+            <p class="desc">선택이 쌓여 인생이 되는 턴제 시뮬레이션.<br>매달 찾아오는 선택 하나로 1살부터 80살까지 살아갑니다.</p>
             <ul class="chips">
-              <li>7가지 능력치</li><li>2,000+ 이벤트</li><li>19가지 엔딩</li>
+              <li>7가지 능력치</li><li>4가지 출발선</li><li>사건 2,200+</li>
             </ul>
+            <button type="button" class="more-link" data-features="life" aria-haspopup="dialog">
+              주요 기능 8가지 보기
+              <span class="more-caret" aria-hidden="true"></span>
+            </button>
             <div class="actions">
               <a class="btn primary" href="https://life-turn-sim.vercel.app" target="_blank" rel="noopener">바로 해보기<span class="arrow" aria-hidden="true">↗</span></a>
               <a class="btn store" href="https://apps.apple.com/kr/app/id6838213600" target="_blank" rel="noopener" aria-label="App Store" title="App Store">
@@ -139,8 +143,12 @@
             </div>
             <p class="desc">어릴적 하던 삼국지 감성 그대로,<br>나만의 나라로 천하통일을 이루는 삼국지 게임</p>
             <ul class="chips">
-              <li>12개 시나리오</li><li>병종 상성 전투</li><li>9품관 → 1품관</li>
+              <li>12개 시나리오</li><li>성 42곳</li><li>장수 372명</li>
             </ul>
+            <button type="button" class="more-link" data-features="samguk" aria-haspopup="dialog">
+              주요 기능 8가지 보기
+              <span class="more-caret" aria-hidden="true"></span>
+            </button>
             <div class="actions">
               <a class="btn primary" href="https://dotsamguk.vercel.app" target="_blank" rel="noopener">바로 해보기<span class="arrow" aria-hidden="true">↗</span></a>
               <a class="btn store" href="https://apps.apple.com/kr/app/id6838517645" target="_blank" rel="noopener" aria-label="App Store" title="App Store">
@@ -165,10 +173,14 @@
                 <p class="meta">라이프 · Reelspin</p>
               </div>
             </div>
-            <p class="desc">릴스·쇼츠에서 본 가게를 지도 핀으로 저장. 근처에 가면 알려줍니다.</p>
+            <p class="desc">릴스·쇼츠에서 본 맛집, 이제 흘려보내지 마세요.<br>지도에 핀으로 저장하고, 동네에 도착하면 알려 주는 앱입니다.</p>
             <ul class="chips">
-              <li>링크·사진에서 장소 추출</li><li>반경 500m 알림</li><li>영업 상태 확인</li>
+              <li>링크만 붙여 넣기</li><li>사진으로 찾기</li><li>가까이 가면 알림</li>
             </ul>
+            <button type="button" class="more-link" data-features="reelpin" aria-haspopup="dialog">
+              주요 기능 8가지 보기
+              <span class="more-caret" aria-hidden="true"></span>
+            </button>
             <div class="actions">
               <a class="btn primary" href="https://reelpin.vercel.app" target="_blank" rel="noopener">바로 해보기<span class="arrow" aria-hidden="true">↗</span></a>
               <span class="btn ghost is-muted">iOS 심사 중</span>
@@ -304,6 +316,16 @@
   <button type="button" class="lb-close" data-close aria-label="닫기">✕</button>
   <img id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
   <p class="lb-name" id="lbName"></p>
+</dialog>
+
+<dialog class="features" id="featuresDialog" aria-labelledby="featuresTitle">
+  <button type="button" class="features-close" data-fclose aria-label="닫기">✕</button>
+  <div class="features-head">
+    <p class="features-kicker" id="featuresKicker"></p>
+    <h2 id="featuresTitle">주요 기능</h2>
+    <p class="features-lead" id="featuresLead"></p>
+  </div>
+  <ol class="feature-list" id="featuresList"></ol>
 </dialog>
 
 <script src="app.js"></script>

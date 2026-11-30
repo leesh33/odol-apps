@@ -83,5 +83,130 @@
     if (closeBtn) closeBtn.addEventListener("click", closeShot);
   }
 
+  /* ---- feature dialog (앱별 주요 기능) ---- */
+  var FEATURES = {
+    life: {
+      kicker: "인생 한 턴 · Life Turn",
+      lead: "한 달에 한 번씩 찾아오는 선택지로 1살부터 80살까지 살아가는 턴제 인생 시뮬레이션입니다. 어린 시절에 고른 선택이 학창 시절과 직장, 노년까지 이어집니다.",
+      features: [
+        ["매달 찾아오는 선택 하나", "2~4개의 선택지 중 하나를 고르면 체력·멘탈·매력·호감도·역량·행운·재산이 함께 움직입니다."],
+        ["이어지는 인과", "어린 시절의 선택이 학창 시절과 직장, 노년까지 플래그로 이어져 다른 사건을 엽니다."],
+        ["네 가지 출발선", "평범한 시작 · 90년대생 · 재벌가 막내 · 흙수저. 같은 사건도 출발선이 다르면 다르게 흘러갑니다."],
+        ["일곱 가지 시작 나이", "1세 출산부터 8·14·17·20·25·35세까지, 인생의 어느 지점에서든 새로 시작합니다."],
+        ["나이 따라 자라는 캐릭터", "나이와 상태에 맞춰 모습이 바뀝니다. 체력이 떨어지면 다크서클이, 재산이 1억을 넘으면 왕관이 붙습니다."],
+        ["미션, 칭호, 엔딩 카드", "나이대마다 주어지는 미션을 달성하면 보너스 능력치를 받고, 인생을 마치면 칭호가 붙은 엔딩 카드가 남습니다."],
+        ["명예의 전당과 가문 이어받기", "끝낸 인생은 전당에 남고, 재산과 재능을 물려받아 다음 인생을 시작할 수 있습니다."],
+        ["익명 랭킹, 오프라인 플레이", "최고 기록을 익명으로 올려 다른 인생과 견줘 보세요. 기록은 기기에 저장돼 인터넷 없이도 이어지고, 로그인은 기기를 바꿀 때만 하면 됩니다."]
+      ]
+    },
+    samguk: {
+      kicker: "삼국 한 턴 · Samguk",
+      lead: "184년 황건의 난부터 251년 영웅집결까지, 군주를 골라 42개 성을 두고 겨루는 턴제 삼국 전략 게임입니다. 한 달에 한 번 명령을 내려 천하통일을 노립니다.",
+      features: [
+        ["시나리오 12종", "184년 황건의 난부터 251년 영웅집결까지. 조조·유비·손권 같은 군주로 시작하거나, 이름·깃발·능력치를 정해 신군주로 새 세력을 세웁니다."],
+        ["성 42곳, 자라는 규모", "낙양·장안·허창·건업·성도 등 전국 42성. 소형부터 특대형까지, 농업·상업·수리와 치안을 채우면 성이 한 단계 승격합니다."],
+        ["장수 372명", "통솔·무력·지력·정치·매력과 병과·특기·진형이 모두 다릅니다. 대화로 등용하고, 포상으로 충성을 다지고, 공적으로 승급시킵니다."],
+        ["내정과 교역", "개발·상업·치안·수리·징병·훈련·탐색·등용·포상·수송에 교역까지. 달마다 흔들리는 쌀 시세를 보며 사고팔 수 있습니다."],
+        ["외교와 계략", "우호도를 쌓아 동맹(12개월)·정전(6개월)을 맺고, 이간계·정탐·유언비어로 상대를 흔듭니다."],
+        ["11×8 격자 전투", "정면 ×1.00 · 측면 ×1.25 · 배후 ×1.50에 진형·병종 상성이 겹쳐 피해가 갈립니다. 화계·혼란·고무·치료·수계·낙석과 일기토도 있습니다."],
+        ["진형 11종과 참모", "학익·어린·봉시·방원·장사·언월·추행·구행·형액·안행·수진. 스승 장수에게 배우고, 지력이 가장 높은 장수를 참모로 앉힙니다."],
+        ["보물, 위임, 저장", "적토마·의천검·청룡언월도 등 보물 14종을 장수에게 수여하고, 성마다 내정·군사를 위임합니다. 자동 저장에 수동 슬롯 3개."]
+      ]
+    },
+    reelpin: {
+      kicker: "릴스핀 · Reelspin",
+      lead: "인스타그램 릴스와 유튜브 쇼츠에서 본 맛집·카페를 내 지도에 핀으로 저장하고, 그 동네에 도착하면 알려 주는 앱입니다.",
+      features: [
+        ["링크만 붙여 넣으면 저장", "제목·설명·자막에서 가게를 찾아내고, 카카오·네이버 지도로 위치까지 확인합니다."],
+        ["사진으로 찾기", "화면 캡처나 가게 사진을 올리면 어디인지 찾아 줍니다."],
+        ["내 지도가 한눈에", "분류 색과 방문 여부, 검색어로 걸러 보고 목록으로도 봅니다."],
+        ["가까이 가면 알려 줘요", "반경을 정해 두면 그 동네에 도착했을 때 저장한 가게를 알려 줍니다."],
+        ["한 줄 메모와 방문 기록", "가게마다 메모를 남기고, 다녀온 곳은 가봤어요로 표시합니다."],
+        ["컬렉션으로 묶고 공유", "동네별·테마별로 묶어 링크 하나로 친구에게 보냅니다."],
+        ["여러 기기에서 같은 지도", "로그인하면 중복 없이 기기끼리 맞춰 집니다."],
+        ["나만의 분류", "분류 이름과 색을 내 방식대로 바꿉니다."]
+      ]
+    }
+  };
+
+  var featuresDialog = document.getElementById("featuresDialog");
+  var featuresKicker = document.getElementById("featuresKicker");
+  var featuresTitle = document.getElementById("featuresTitle");
+  var featuresLead = document.getElementById("featuresLead");
+  var featuresList = document.getElementById("featuresList");
+  var lastFeatureTrigger = null;
+
+  function renderFeatures(key) {
+    var data = FEATURES[key];
+    if (!data || !featuresList) return false;
+    featuresKicker.textContent = data.kicker;
+    featuresTitle.textContent = "주요 기능 " + data.features.length + "가지";
+    featuresLead.textContent = data.lead;
+    featuresList.textContent = "";
+    data.features.forEach(function (f) {
+      var li = document.createElement("li");
+      var title = document.createElement("span");
+      title.className = "f-title";
+      title.textContent = f[0];
+      var desc = document.createElement("span");
+      desc.className = "f-desc";
+      desc.textContent = f[1];
+      li.appendChild(title);
+      li.appendChild(desc);
+      featuresList.appendChild(li);
+    });
+    return true;
+  }
+
+  function closeFeatures() {
+    if (!featuresDialog) return;
+    if (typeof featuresDialog.close === "function" && featuresDialog.open) {
+      featuresDialog.close();
+    } else {
+      featuresDialog.removeAttribute("open");
+      document.body.style.overflow = "";
+    }
+  }
+
+  document.querySelectorAll("[data-features]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!featuresDialog) return;
+      if (!renderFeatures(btn.getAttribute("data-features"))) return;
+      lastFeatureTrigger = btn;
+      if (typeof featuresDialog.showModal === "function") {
+        featuresDialog.showModal();
+      } else {
+        featuresDialog.setAttribute("open", "");
+      }
+      document.body.style.overflow = "hidden";
+      featuresDialog.scrollTop = 0;
+      if (featuresList) featuresList.scrollTop = 0;
+      updateFeatureScroll();
+    });
+  });
+
+  function updateFeatureScroll() {
+    if (!featuresList || !featuresDialog) return;
+    var hidden = featuresList.scrollHeight - featuresList.scrollTop - featuresList.clientHeight;
+    featuresDialog.classList.toggle("is-scroll", hidden > 4);
+  }
+
+  if (featuresList) featuresList.addEventListener("scroll", updateFeatureScroll);
+
+  if (featuresDialog) {
+    featuresDialog.addEventListener("click", function (e) {
+      var r = featuresDialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right &&
+                   e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) closeFeatures();
+    });
+    featuresDialog.addEventListener("close", function () {
+      document.body.style.overflow = "";
+      if (lastFeatureTrigger) lastFeatureTrigger.focus();
+    });
+    var fClose = featuresDialog.querySelector("[data-fclose]");
+    if (fClose) fClose.addEventListener("click", closeFeatures);
+  }
+
   /* ---- marquee runs on CSS only ---- */
 })();
