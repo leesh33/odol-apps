@@ -231,6 +231,18 @@ img { max-width: 100%; display: block; }
   cursor: default;
 }
 .btn.is-muted:hover { background: transparent; border-color: var(--line-soft); }
+.btn.store {
+  background: var(--ink);
+  color: #FAF9F5;
+  flex: none;
+  align-self: center;
+  justify-content: center;
+  padding: 11px;
+}
+.btn.store:hover { background: #2B2C22; }
+.btn.store:active { transform: translateY(1px); }
+.btn.store:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.store-icon { display: block; width: 18px; height: 18px; fill: currentColor; }
 .arrow { font-size: 0.82em; opacity: 0.75; }
 
 /* ---------- apps section ---------- */
