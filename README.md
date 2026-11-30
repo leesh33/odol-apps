@@ -13,7 +13,7 @@
 | 릴스핀 (Reelspin) | 라이프 | App Store 출시 | https://reelpin.vercel.app |
 | 더코 (Theko) | 게임 | 출시 예정 | https://deoco.vercel.app |
 | 테이크원 (TakeOne) | 크리에이터 | 개발 중 | https://shorts-studio-navy.vercel.app |
-| 꼬리핀 (ggoriPin) | 라이프 | 웹 서비스 | https://ggoripin.vercel.app |
+| 꼬리핀 (ggoriPin) | 라이프 | App Store 출시 | https://ggoripin.vercel.app |
 | 속보이네 (Sokboine) | 라이프 | 웹 서비스 | https://sokboyne.vercel.app |
 
 ## 구성
