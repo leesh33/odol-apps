@@ -467,21 +467,19 @@ img { max-width: 100%; display: block; }
     #14150F;
 }
 .note[hidden] { display: none; }
-.note-eyebrow {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #A9A89C;
-}
 .note h3 {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: clamp(1.3rem, 2.4vw, 1.6rem);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
-.note-list { margin: 0; }
+.note-list {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
 .note-list div {
   display: flex;
   align-items: baseline;
@@ -498,23 +496,6 @@ img { max-width: 100%; display: block; }
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.note-lead {
-  margin: 12px 0 22px;
-  max-width: 38ch;
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: #B9B8AC;
-}
-.note-foot { display: flex; align-items: center; gap: 12px; }
-.note-icons { display: flex; flex: none; }
-.note-icons img {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-.note-icons img + img { margin-left: -7px; }
-.note-foot p { margin: 0; font-size: 0.8rem; color: #B9B8AC; }
 
 /* ---------- footer ---------- */
 .site-footer { padding: 34px 0 48px; }
