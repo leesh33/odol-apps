@@ -41,11 +41,11 @@
   /* ---- screenshot lightbox ---- */
   var PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-  function openShot(src, name) {
+  function openShot(src, name, pos, total) {
     if (!dialog || !lbImg || !lbName) return;
     lbImg.src = src;
     lbImg.alt = name + " 앱 화면";
-    lbName.textContent = name;
+    lbName.textContent = total ? name + " · " + pos + " / " + total : name;
     if (typeof dialog.showModal === "function") {
       dialog.showModal();
     } else {
@@ -65,10 +65,99 @@
     document.body.style.overflow = "";
   }
 
-  document.querySelectorAll(".shot").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      openShot(btn.getAttribute("data-shot"), btn.getAttribute("data-name") || "앱");
+  /* ---- swipeable screenshot carousels ---- */
+  document.querySelectorAll(".stage").forEach(function (stage) {
+    var visual = stage.closest(".visual") || stage;
+    var rail = stage.querySelector(".rail");
+    if (!rail) return;
+    var slides = Array.prototype.slice.call(rail.querySelectorAll(".slide"));
+    if (!slides.length) return;
+
+    var dots = Array.prototype.slice.call(visual.querySelectorAll(".dot"));
+    var prev = stage.querySelector(".nav.prev");
+    var next = stage.querySelector(".nav.next");
+    var name = stage.getAttribute("data-name") || "앱";
+    var index = 0;
+
+    function mark(i) {
+      index = ((i % slides.length) + slides.length) % slides.length;
+      dots.forEach(function (dot, k) {
+        var on = k === index;
+        dot.classList.toggle("is-active", on);
+        dot.tabIndex = on ? 0 : -1;
+        if (on) {
+          dot.setAttribute("aria-current", "true");
+        } else {
+          dot.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function goTo(i, smooth) {
+      var w = rail.clientWidth || 1;
+      var target = ((i % slides.length) + slides.length) % slides.length;
+      mark(target);
+      if (typeof rail.scrollTo === "function") {
+        rail.scrollTo({ left: target * w, behavior: smooth === false ? "auto" : "smooth" });
+      } else {
+        rail.scrollLeft = target * w;
+      }
+    }
+
+    var ticking = false;
+    rail.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        var w = rail.clientWidth || 1;
+        var i = Math.round(rail.scrollLeft / w);
+        if (i !== index) mark(i);
+      });
+    }, { passive: true });
+
+    if (prev) prev.addEventListener("click", function (e) { e.stopPropagation(); goTo(index - 1); });
+    if (next) next.addEventListener("click", function (e) { e.stopPropagation(); goTo(index + 1); });
+    dots.forEach(function (dot, k) {
+      dot.addEventListener("click", function (e) { e.stopPropagation(); goTo(k); });
+      dot.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var n = (k + (e.key === "ArrowRight" ? 1 : -1) + dots.length) % dots.length;
+        goTo(n);
+        dots[n].focus();
+      });
     });
+
+    function openCurrent() {
+      var img = slides[index];
+      if (!img) return;
+      openShot(img.currentSrc || img.src, name, index + 1, slides.length);
+    }
+
+    var startX = 0, startY = 0, dragged = false;
+    rail.addEventListener("pointerdown", function (e) {
+      startX = e.clientX; startY = e.clientY; dragged = false;
+    });
+    rail.addEventListener("pointermove", function (e) {
+      if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) dragged = true;
+    });
+    rail.addEventListener("click", function () {
+      if (dragged) { dragged = false; return; }
+      openCurrent();
+    });
+    rail.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(index - 1); }
+      else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCurrent(); }
+    });
+
+    window.addEventListener("resize", function () {
+      rail.scrollTo ? rail.scrollTo({ left: index * (rail.clientWidth || 1), behavior: "auto" })
+                    : (rail.scrollLeft = index * (rail.clientWidth || 1));
+    });
+
+    mark(0);
   });
 
   if (dialog) {
