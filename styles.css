@@ -582,6 +582,7 @@ img { max-width: 100%; display: block; }
 }
 .more-link:hover .more-caret { transform: rotate(-45deg) translate(2px, 2px); }
 
+.features:not([open]) { display: none; }
 .features {
   width: min(640px, 92vw);
   max-height: 90vh;
