@@ -7,6 +7,9 @@
   var dialog = document.getElementById("lightbox");
   var lbImg = document.getElementById("lbImg");
   var lbName = document.getElementById("lbName");
+  var lbCount = document.getElementById("lbCount");
+  var lbDots = document.getElementById("lbDots");
+  var lbView = document.getElementById("lbView");
 
   /* ---- category counts (kept in sync with the cards) ---- */
   pills.forEach(function (pill) {
@@ -38,20 +41,73 @@
     });
   });
 
-  /* ---- screenshot lightbox ---- */
+  /* ---- screenshot lightbox (한 카드의 화면 묶음을 넘겨 본다) ---- */
   var PLACEHOLDER = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-  function openShot(src, name, pos, total) {
-    if (!dialog || !lbImg || !lbName) return;
-    lbImg.src = src;
-    lbImg.alt = name + " 앱 화면";
-    lbName.textContent = total ? name + " · " + pos + " / " + total : name;
+  var lbGallery = null;   /* { name, images: [HTMLImageElement] } */
+  var lbIndex = 0;
+  var lbDotsKey = "";
+
+  function lbPaint() {
+    if (!lbGallery) return;
+    var imgs = lbGallery.images;
+    var img = imgs[lbIndex];
+    if (!img) return;
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || (lbGallery.name + " 앱 화면");
+    lbName.textContent = lbGallery.name;
+    lbCount.textContent = (lbIndex + 1) + " / " + imgs.length;
+
+    var multi = imgs.length > 1;
+    var prev = dialog.querySelector("[data-lbprev]");
+    var next = dialog.querySelector("[data-lbnext]");
+    if (prev) prev.hidden = !multi;
+    if (next) next.hidden = !multi;
+    lbDots.hidden = !multi;
+
+    var key = lbGallery.name + "·" + imgs.length;
+    if (key !== lbDotsKey) {
+      lbDotsKey = key;
+      lbDots.textContent = "";
+      imgs.forEach(function (_, k) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dot";
+        b.setAttribute("aria-label", (k + 1) + "번째 화면");
+        b.addEventListener("click", function (e) { e.stopPropagation(); lbGo(k); });
+        lbDots.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(lbDots.children, function (dot, k) {
+      var on = k === lbIndex;
+      dot.classList.toggle("is-active", on);
+      if (on) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  function lbGo(i) {
+    if (!lbGallery) return;
+    var n = lbGallery.images.length;
+    lbIndex = ((i % n) + n) % n;
+    lbPaint();
+  }
+
+  function openShot(gallery, index) {
+    if (!dialog || !lbImg || !lbGalleryIsReady(gallery)) return;
+    lbGallery = gallery;
+    lbIndex = index % gallery.images.length;
+    lbPaint();
     if (typeof dialog.showModal === "function") {
       dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
     document.body.style.overflow = "hidden";
+  }
+
+  function lbGalleryIsReady(gallery) {
+    return !!gallery && !!gallery.images && gallery.images.length > 0;
   }
 
   function closeShot() {
@@ -61,6 +117,8 @@
     } else {
       dialog.removeAttribute("open");
     }
+    lbGallery = null;
+    lbDotsKey = "";
     lbImg.src = PLACEHOLDER;
     document.body.style.overflow = "";
   }
@@ -77,6 +135,8 @@
     var prev = stage.querySelector(".nav.prev");
     var next = stage.querySelector(".nav.next");
     var name = stage.getAttribute("data-name") || "앱";
+    var images = slides.map(function (s) { return s.querySelector("img"); }).filter(Boolean);
+    var gallery = { name: name, images: images };
     var index = 0;
 
     function mark(i) {
@@ -130,9 +190,7 @@
     });
 
     function openCurrent() {
-      var img = slides[index];
-      if (!img) return;
-      openShot(img.currentSrc || img.src, name, index + 1, slides.length);
+      openShot(gallery, index);
     }
 
     var startX = 0, startY = 0, dragged = false;
@@ -165,11 +223,43 @@
       if (e.target === dialog) closeShot();
     });
     dialog.addEventListener("close", function () {
+      lbGallery = null;
+      lbDotsKey = "";
       document.body.style.overflow = "";
       lbImg.src = PLACEHOLDER;
     });
     var closeBtn = dialog.querySelector("[data-close]");
     if (closeBtn) closeBtn.addEventListener("click", closeShot);
+
+    var lbPrevBtn = dialog.querySelector("[data-lbprev]");
+    var lbNextBtn = dialog.querySelector("[data-lbnext]");
+    if (lbPrevBtn) lbPrevBtn.addEventListener("click", function (e) { e.stopPropagation(); lbGo(lbIndex - 1); });
+    if (lbNextBtn) lbNextBtn.addEventListener("click", function (e) { e.stopPropagation(); lbGo(lbIndex + 1); });
+
+    dialog.addEventListener("keydown", function (e) {
+      if (!lbGallery) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); lbGo(lbIndex + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); lbGo(lbIndex - 1); }
+    });
+
+    /* 라이트박스 안에서도 좌우로 문지르면 넘어간다 */
+    var lbX = 0, lbY = 0, lbDown = false;
+    var swipeTarget = lbView || dialog;
+    swipeTarget.addEventListener("pointerdown", function (e) {
+      if (!lbGallery) return;
+      lbX = e.clientX;
+      lbY = e.clientY;
+      lbDown = true;
+    });
+    swipeTarget.addEventListener("pointerup", function (e) {
+      if (!lbDown) return;
+      lbDown = false;
+      var dx = e.clientX - lbX;
+      var dy = e.clientY - lbY;
+      if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      lbGo(lbIndex + (dx < 0 ? 1 : -1));
+    });
+    swipeTarget.addEventListener("pointercancel", function () { lbDown = false; });
   }
 
   /* ---- feature dialog (앱별 주요 기능) ---- */
