@@ -74,6 +74,19 @@ with sync_playwright() as p:
             };
         }""")
 
+        page.evaluate("() => window.scrollBy(0, -190)")
+        page.wait_for_timeout(400)
+        badge_visible = page.evaluate("""() => {
+            const cards = Array.from(document.querySelectorAll('article.card'));
+            const card = cards.find(c => c.querySelector('h3') && c.querySelector('h3').textContent.trim() === '릴스핀');
+            const b = card.querySelector('.badge');
+            const r = b.getBoundingClientRect();
+            const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+                    hit: el ? (el.className && el.className.toString().slice(0, 40)) || el.tagName : null};
+        }""")
+        info["badge_visibility"] = badge_visible
+
         page.screenshot(path=os.path.join(OUT, f"{PREFIX}-{name}.png"))
         card.screenshot(path=os.path.join(OUT, f"{PREFIX}-{name}-card.png"))
 
