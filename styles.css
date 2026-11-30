@@ -763,6 +763,26 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
 }
 .foot-meta { margin: 0; letter-spacing: 0; }
+.foot-contact {
+  flex-basis: 100%;
+  margin: 6px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  letter-spacing: 0;
+}
+.foot-label { color: var(--muted); font-weight: 600; }
+.foot-contact a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1px;
+}
+.foot-contact a:hover { border-color: currentColor; }
 
 /* ---------- lightbox ---------- */
 .lightbox {
