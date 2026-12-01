@@ -11,7 +11,7 @@
 | 인생 한 턴 | 게임 | App Store 출시 | https://life-turn-sim.vercel.app |
 | 삼국 한 턴 | 게임 | App Store 출시 | https://dotsamguk.vercel.app |
 | 릴스핀 (Reelspin) | 라이프 | App Store 출시 | https://reelpin.vercel.app |
-| 더코 (Theko) | 게임 | 심사 중 | https://deoco.vercel.app |
+| 더코 (Theko) | 게임 | App Store 출시 | https://deoco.vercel.app |
 | 꼬리핀 (ggoriPin) | 라이프 | App Store 출시 | https://ggoripin.vercel.app |
 | 속보이네 (Sokboine) | 라이프 | App Store 출시 | https://sokboyne.vercel.app |
 
