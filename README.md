@@ -18,6 +18,7 @@
 ## 구성
 
 - `index.html` — 페이지 한 장
+- `supabase/showcase_stats.sql` — 누적 방문·앱별 클릭 수 테이블과 RPC(`odol_apps_visit` · `odol_apps_click` · `odol_apps_stats`)
 - `styles.css` — 레이아웃·카드·반응형·모션
 - `app.js` — 카테고리 필터, 앱별 스크린샷 캐러셀, 화면 크게 보기(라이트박스)
 - `assets/shots/` — 각 앱의 실제 화면 3~5장. 카드마다 스와이프로 넘기는 캐러셀이고 파일 이름은 `{앱}-{순서}.webp` (640×1386 WebP)
@@ -35,6 +36,12 @@ python3 -m http.server 8000
 ## 배포
 
 Vercel에 정적 사이트로 올라가 있습니다. 별도 빌드 설정이 필요 없습니다.
+
+## 방문·클릭 수
+
+- 푸터의 `누적 방문`은 기기별 익명 id(`localStorage`, UUID 모양)로 센 방문자 수이고, 뒤의 `회`는 페이지를 연 횟수입니다.
+- 카드의 `클릭`은 그 앱의 `바로 해보기`·App Store 버튼을 누른 횟수입니다. 페이지 이동 전에 `fetch(..., { keepalive: true })`로 보냅니다.
+- 두 숫자 모두 Supabase(`zdcdvjlssncsawpqsjwe`)의 `odol_apps_*` 테이블에만 쌓입니다. 이메일·IP·기기 정보는 저장하지 않고, 테이블 직접 접근은 막아 두고 RPC로만 읽고 씁니다.
 
 ## 참고
 

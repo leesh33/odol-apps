@@ -550,6 +550,16 @@ img { max-width: 100%; display: block; }
   margin-top: auto;
   padding-top: 18px;
 }
+.taps {
+  margin: 0 0 0 auto;
+  align-self: center;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 /* ---------- card feature trigger + dialog ---------- */
 .more-link {
@@ -762,7 +772,20 @@ img { max-width: 100%; display: block; }
   color: var(--ink);
   font-weight: 700;
 }
+.foot-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-left: auto;
+}
 .foot-meta { margin: 0; letter-spacing: 0; }
+.foot-visits {
+  margin: 0;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .foot-contact {
   flex-basis: 100%;
   margin: 6px 0 0;

@@ -387,5 +387,110 @@
     if (fClose) fClose.addEventListener("click", closeFeatures);
   }
 
+  /* ---- 누적 방문 · 앱별 클릭 수 (Supabase, 익명) ---- */
+  var STATS_URL = "https://zdcdvjlssncsawpqsjwe.supabase.co/rest/v1/rpc/";
+  var STATS_KEY = "sb_publishable_pLkbspw3eIAOO41uVSr-tA_9Asecqzq";
+  var VISITOR_KEY = "odolApps.visitor.v1";
+  var VISITOR_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+  var visitSlot = document.getElementById("visitStats");
+  var visitsPainted = false;
+  var visitorId = "";
+
+  function getVisitorId() {
+    if (visitorId) return visitorId;
+    var saved = "";
+    try { saved = window.localStorage.getItem(VISITOR_KEY) || ""; } catch (e) { /* 프라이버시 모드 */ }
+    if (!VISITOR_PATTERN.test(saved)) {
+      try {
+        saved = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : "odol-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      } catch (e) { saved = ""; }
+      if (!VISITOR_PATTERN.test(saved)) saved = "odol-" + Date.now().toString(36) + "-00000000";
+      try { window.localStorage.setItem(VISITOR_KEY, saved); } catch (e) { /* 이번 실행만 */ }
+    }
+    visitorId = saved;
+    return saved;
+  }
+
+  function statsCall(name, body, keepalive) {
+    if (typeof window.fetch !== "function") return null;
+    return window.fetch(STATS_URL + name, {
+      method: "POST",
+      keepalive: !!keepalive,
+      headers: {
+        apikey: STATS_KEY,
+        Authorization: "Bearer " + STATS_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body || {})
+    });
+  }
+
+  function jsonOrNull(res) {
+    return res && res.ok ? res.json() : null;
+  }
+
+  function fmt(n) {
+    var v = Number(n);
+    return (isFinite(v) ? v : 0).toLocaleString("ko-KR");
+  }
+
+  function paintVisits(visitors, views) {
+    if (!visitSlot || typeof visitors !== "number") return;
+    visitsPainted = true;
+    var out = fmt(visitors) + "명";
+    if (typeof views === "number" && views > visitors) out += " · " + fmt(views) + "회";
+    visitSlot.textContent = out;
+  }
+
+  var clickSlots = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".card[data-app]"), function (card) {
+    var appId = card.getAttribute("data-app");
+    var slot = card.querySelector("[data-clicks]");
+    if (appId && slot) clickSlots[appId] = slot;
+  });
+
+  function paintClicks(appId, n) {
+    var slot = clickSlots[appId];
+    if (!slot) return;
+    slot.textContent = fmt(n);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".card[data-app]"), function (card) {
+    var appId = card.getAttribute("data-app");
+    Array.prototype.forEach.call(card.querySelectorAll(".actions a[href]"), function (link) {
+      link.addEventListener("click", function () {
+        var sent = statsCall("odol_apps_click", { p_app_id: appId }, true);
+        if (!sent) return;
+        sent.then(jsonOrNull).then(function (data) {
+          if (data && typeof data.clicks === "number") paintClicks(appId, data.clicks);
+        }).catch(function () { /* 숫자는 다음 방문에 맞춰진다 */ });
+      });
+    });
+  });
+
+  (function loadStats() {
+    var visit = statsCall("odol_apps_visit", { p_visitor_id: getVisitorId() });
+    if (visit) {
+      visit.then(jsonOrNull).then(function (data) {
+        if (data && data.ok) paintVisits(data.visitors, data.views);
+      }).catch(function () {});
+    }
+
+    var stats = statsCall("odol_apps_stats", {});
+    if (stats) {
+      stats.then(jsonOrNull).then(function (data) {
+        if (!data) return;
+        if (data.clicks) {
+          Object.keys(clickSlots).forEach(function (appId) {
+            paintClicks(appId, Number(data.clicks[appId] || 0));
+          });
+        }
+        if (!visitsPainted) paintVisits(data.visitors, data.views);
+      }).catch(function () {});
+    }
+  })();
+
   /* ---- marquee runs on CSS only ---- */
 })();
