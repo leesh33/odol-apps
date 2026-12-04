@@ -780,6 +780,19 @@ img { max-width: 100%; display: block; }
   margin-left: auto;
 }
 .foot-meta { margin: 0; letter-spacing: 0; }
+.foot-meta .foot-admin {
+  color: inherit;
+  text-decoration: none;
+  display: inline-block;
+  padding: 10px 6px;
+  margin: -10px -6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.foot-meta .foot-admin:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
 .foot-visits {
   margin: 0;
   letter-spacing: 0;
