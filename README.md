@@ -18,7 +18,9 @@
 ## 구성
 
 - `index.html` — 페이지 한 장
-- `supabase/showcase_stats.sql` — 누적 방문·앱별 클릭 수 테이블과 RPC(`odol_apps_visit` · `odol_apps_click` · `odol_apps_stats`)
+- `admin.html` — 관리페이지(`/admin` 으로도 열립니다). 비밀번호를 넣으면 오늘·누적 방문자, 조회수, 앱별 클릭, 일별 추이를 봅니다. 소개 페이지에는 링크를 두지 않았습니다
+- `supabase/showcase_stats.sql` — 방문·클릭·일별 통계 테이블과 RPC(`odol_apps_visit` · `odol_apps_click` · `odol_apps_stats` · `odol_apps_admin_data` · `odol_apps_daily_trend`)
+- `vercel.json` — `/admin` → `/admin.html` 리라이트와 관리페이지 `noindex` 헤더
 - `styles.css` — 레이아웃·카드·반응형·모션
 - `app.js` — 카테고리 필터, 앱별 스크린샷 캐러셀, 화면 크게 보기(라이트박스)
 - `assets/shots/` — 각 앱의 실제 화면 3~5장. 카드마다 스와이프로 넘기는 캐러셀이고 파일 이름은 `{앱}-{순서}.webp` (640×1386 WebP)
@@ -26,11 +28,18 @@
 - `assets/og.png` — 공유 카드 이미지
 - `scripts/` — 캡처·검증에 쓴 스크립트
 
+## 방문·클릭 수
+
+- 푸터에는 `오늘 N명 · 누적 N명 · 총 N회`를 보여 줍니다. 날짜 경계는 한국 시간(`Asia/Seoul`) 자정입니다.
+- 방문자는 기기가 `localStorage`에 만든 임의 id로만 세고, 이메일·IP·기기 정보는 저장하지 않습니다.
+- 관리페이지 비밀번호는 저장소에 두지 않습니다. `odol_apps_admin_config` 표에 bcrypt 해시만 넣고, 해시는 `showcase_stats.sql` 6번 설명대로 Supabase SQL Editor에서 한 번 넣습니다.
+
 ## 로컬에서 보기
 
 ```sh
 python3 -m http.server 8000
-# http://localhost:8000
+# http://localhost:8000      소개 페이지
+# http://localhost:8000/admin.html   관리페이지
 ```
 
 ## 배포

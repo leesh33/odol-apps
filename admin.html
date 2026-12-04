@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관리 · 오돌 앱스</title>
+<meta name="theme-color" content="#F6F5F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314150F'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23D8FF3E'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F5F1;
+    --surface: #FFFFFF;
+    --ink: #14150F;
+    --ink-soft: #4A4A42;
+    --muted: #706F65;
+    --line: #E4E2DA;
+    --line-soft: #EFEDE6;
+    --accent: #D8FF3E;
+    --bar: #14150F;
+    --line-data: #0D9488;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: min(1040px, calc(100% - 36px)); margin: 0 auto; }
+  .hide { display: none !important; }
+
+  /* ---------- 잠금 화면 ---------- */
+  .lock {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 344px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 30px 24px 26px;
+    box-shadow: 0 24px 60px -40px rgba(20, 21, 15, 0.45);
+  }
+  .lock-mark {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: var(--ink);
+    display: grid; place-items: center;
+    margin-bottom: 16px;
+  }
+  .lock-mark span {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent);
+    display: block;
+  }
+  .lock-card h1 { margin: 0 0 6px; font-size: 1.16rem; letter-spacing: -0.01em; }
+  .lock-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.86rem; }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 1.32rem;
+    letter-spacing: 0.32em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: #FBFAF6;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    outline: none;
+  }
+  .pin-row input:focus { border-color: var(--ink); background: #fff; }
+  .pin-row input::placeholder { letter-spacing: 0.2em; color: #C6C4B9; }
+  .pin-row button {
+    flex: 0 0 auto;
+    height: 52px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #F6F5F1;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pin-row button:disabled { opacity: 0.5; cursor: default; }
+  .lock-error {
+    margin: 12px 0 0;
+    min-height: 20px;
+    font-size: 0.82rem;
+    color: #B23B2E;
+  }
+  .lock-foot {
+    margin: 18px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lock-foot a { color: var(--ink-soft); text-decoration: none; }
+  .lock-foot a:hover { text-decoration: underline; }
+
+  /* ---------- 관리 화면 ---------- */
+  .top {
+    border-bottom: 1px solid var(--line);
+    background: rgba(246, 245, 241, 0.92);
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .top-inner {
+    display: flex; align-items: center; gap: 10px;
+    height: 60px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand .mark {
+    width: 26px; height: 26px; border-radius: 8px; background: var(--ink);
+    display: grid; place-items: center;
+  }
+  .brand .mark i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: block; }
+  .brand .sub { font-weight: 600; color: var(--muted); font-size: 0.8rem; letter-spacing: 0; }
+  .top-actions { margin-left: auto; display: flex; gap: 6px; }
+  .btn {
+    height: 34px; padding: 0 13px;
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 0.8rem; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { border-color: #CFCCC0; color: var(--ink); }
+  .btn.primary { background: var(--ink); color: #F6F5F1; border-color: var(--ink); }
+  .btn.primary:hover { background: #2A2C22; color: #fff; }
+
+  main { padding: 22px 0 56px; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 18px; }
+  .page-head h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+  .stamp { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+  }
+  .card .k { margin: 0 0 8px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .card .v {
+    margin: 0;
+    font-size: 1.62rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .card .v small { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+  .card .sub { margin: 6px 0 0; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card.is-today { background: var(--ink); border-color: var(--ink); color: #F6F5F1; }
+  .card.is-today .k, .card.is-today .sub, .card.is-today .v small { color: #B9B9AC; }
+  .card.is-today .v { color: var(--accent); }
+
+  section.panel {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 16px 16px;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .panel-head h2 { margin: 0; font-size: 1rem; letter-spacing: -0.01em; }
+  .tabs { margin-left: auto; display: flex; gap: 4px; background: #F1EFE8; padding: 3px; border-radius: 999px; }
+  .tabs button {
+    border: 0; background: transparent; cursor: pointer;
+    height: 30px; padding: 0 12px; border-radius: 999px;
+    font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted);
+  }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(20,21,15,0.08); }
+  .legend { display: flex; gap: 14px; align-items: center; font-size: 0.76rem; color: var(--muted); margin: 2px 0 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--bar); margin-right: 5px; vertical-align: -1px; }
+  .legend i.line { width: 14px; height: 2px; border-radius: 2px; background: var(--line-data); }
+  .chart { width: 100%; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart .grid { stroke: var(--line-soft); stroke-width: 1; }
+  .chart .ylab { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .chart .xlab { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  .chart .bar { fill: var(--bar); }
+  .chart .xlab.is-today { fill: var(--ink); font-weight: 700; }
+  .chart .line-data { fill: none; stroke: var(--line-data); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--line-data); }
+  .empty { padding: 28px 6px; text-align: center; color: var(--muted); font-size: 0.86rem; }
+
+  .table-wrap { margin-top: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  thead th {
+    text-align: right; font-size: 0.74rem; color: var(--muted); font-weight: 600;
+    padding: 8px 6px; border-bottom: 1px solid var(--line);
+  }
+  thead th:first-child { text-align: left; }
+  tbody td { text-align: right; padding: 9px 6px; font-size: 0.85rem; border-bottom: 1px solid var(--line-soft); }
+  tbody td:first-child { text-align: left; color: var(--ink-soft); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.is-today td { font-weight: 700; color: var(--ink); }
+  tbody tr.is-today td:first-child { color: var(--ink); }
+  .note { margin: 10px 0 0; font-size: 0.74rem; color: var(--muted); }
+
+  .apps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+  .apps li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; }
+  .apps .rank { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .apps .name { font-size: 0.9rem; font-weight: 600; }
+  .apps .track { grid-column: 2 / 3; grid-row: 2; height: 6px; border-radius: 999px; background: #F1EFE8; overflow: hidden; }
+  .apps .fill { display: block; height: 100%; border-radius: 999px; background: var(--bar); }
+  .apps .num { font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .apps .num small { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-left: 2px; }
+
+  .err-box {
+    margin-top: 14px; padding: 14px 16px;
+    border: 1px solid #E7C9C3; background: #FBF3F1; color: #8E2F23;
+    border-radius: 14px; font-size: 0.85rem;
+  }
+
+  @media (max-width: 720px) {
+    .wrap { width: calc(100% - 28px); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { padding: 14px 14px 12px; }
+    .card .v { font-size: 1.4rem; }
+    section.panel { padding: 16px 13px 14px; margin-top: 12px; }
+    .tabs { margin-left: 0; }
+    .panel-head { gap: 8px; }
+    .top-inner { height: 56px; gap: 6px; }
+    .brand .sub { display: none; }
+    .btn { padding: 0 11px; font-size: 0.76rem; }
+    tbody td { padding: 8px 4px; font-size: 0.8rem; }
+    thead th { padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 잠금 화면 -->
+<div class="lock" id="lockView">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-mark" aria-hidden="true"><span></span></div>
+    <h1>오돌 앱스 관리</h1>
+    <p>비밀번호를 입력하면 방문 통계를 볼 수 있습니다.</p>
+    <div class="pin-row">
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+             aria-label="비밀번호" placeholder="••••" autocomplete="off" enterkeyhint="go">
+      <button type="submit" id="pinGo">확인</button>
+    </div>
+    <p class="lock-error" id="lockMsg" role="alert"></p>
+    <div class="lock-foot">
+      <a href="index.html">← 오돌 앱스</a>
+      <span>관리자 전용</span>
+    </div>
+  </form>
+</div>
+
+<!-- 관리 화면 -->
+<div id="dashView" class="hide">
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i></span> 오돌 앱스 <span class="sub">관리</span></div>
+      <div class="top-actions">
+        <button type="button" class="btn" id="refreshBtn">새로고침</button>
+        <button type="button" class="btn" id="lockBtn">잠금</button>
+        <a class="btn primary" href="index.html">사이트로</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>방문 통계</h1>
+      <span class="stamp" id="stamp">—</span>
+    </div>
+
+    <div class="cards">
+      <div class="card is-today">
+        <p class="k">오늘 방문자</p>
+        <p class="v" id="cTodayVisitors">—<small>명</small></p>
+        <p class="sub" id="cTodayViews">오늘 조회 —</p>
+      </div>
+      <div class="card">
+        <p class="k">누적 방문자</p>
+        <p class="v" id="cVisitors">—<small>명</small></p>
+        <p class="sub" id="cFirstSeen">—</p>
+      </div>
+      <div class="card">
+        <p class="k">총 조회수</p>
+        <p class="v" id="cViews">—<small>회</small></p>
+        <p class="sub" id="cPerVisitor">1인당 —</p>
+      </div>
+      <div class="card">
+        <p class="k">총 앱 클릭</p>
+        <p class="v" id="cClicks">—<small>회</small></p>
+        <p class="sub">6개 앱 합계</p>
+      </div>
+    </div>
+
+    <div class="err-box hide" id="errBox" role="alert"></div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>일별 방문 추이</h2>
+        <div class="tabs" role="tablist" aria-label="기간">
+          <button type="button" role="tab" data-days="7" aria-selected="true">7일</button>
+          <button type="button" role="tab" data-days="14" aria-selected="false">14일</button>
+          <button type="button" role="tab" data-days="30" aria-selected="false">30일</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i aria-hidden="true"></i>방문자</span>
+        <span><i class="line" aria-hidden="true"></i>조회수</span>
+      </div>
+      <div class="chart" id="chart"><div class="empty">불러오는 중…</div></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">날짜</th><th scope="col">방문자</th><th scope="col">조회수</th></tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="3" class="empty">불러오는 중…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">날짜는 한국 시간 자정 기준입니다. 오늘 방문자는 기존 누적 기록에서 한 번 채워 넣었고, 오늘 조회수는 이 집계를 켠 뒤부터 쌓입니다.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>앱별 클릭 순위</h2>
+      </div>
+      <ul class="apps" id="appRank"><li><span class="rank">—</span><span class="name">불러오는 중…</span></li></ul>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API = "https://zdcdvjlssncsawpqsjwe.supabase.co/rest/v1/rpc/";
+  var KEY = "sb_publishable_pLkbspw3eIAOO41uVSr-tA_9Asecqzq";
+  var SESSION_KEY = "odolApps.admin.session.v1";   /* 잠금 해제 상태: 탭을 닫으면 사라진다 */
+  var APP_NAMES = {
+    "life-turn": "인생 한 턴",
+    "samguk-han-turn": "삼국 한 턴",
+    "reelpin": "릴스핀",
+    "theko": "더코",
+    "ggoripin": "꼬리핀",
+    "sokboine": "속보이네"
+  };
+  var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+  var lockView = document.getElementById("lockView");
+  var dashView = document.getElementById("dashView");
+  var lockForm = document.getElementById("lockForm");
+  var pinInput = document.getElementById("pin");
+  var pinGo = document.getElementById("pinGo");
+  var lockMsg = document.getElementById("lockMsg");
+  var stampEl = document.getElementById("stamp");
+  var errBox = document.getElementById("errBox");
+  var chartEl = document.getElementById("chart");
+  var rowsEl = document.getElementById("rows");
+  var appRankEl = document.getElementById("appRank");
+
+  var pin = "";
+  var days = 7;
+  var lastData = null;
+  var busy = false;
+
+  function num(n) {
+    var v = Number(n);
+    return (isFinite(v) ? v : 0).toLocaleString("ko-KR");
+  }
+
+  function getSession() {
+    try {
+      var raw = window.sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return "";
+      var obj = JSON.parse(raw);
+      return obj && typeof obj.pin === "string" ? obj.pin : "";
+    } catch (e) { return ""; }
+  }
+
+  function setSession(value) {
+    try {
+      if (value) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ pin: value, at: Date.now() }));
+      else window.sessionStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* 저장 못 해도 이번 화면은 동작한다 */ }
+  }
+
+  function showLock(message) {
+    dashView.classList.add("hide");
+    lockView.classList.remove("hide");
+    lockMsg.textContent = message || "";
+    pinInput.value = "";
+    try { pinInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function showDash() {
+    lockView.classList.add("hide");
+    dashView.classList.remove("hide");
+    lockMsg.textContent = "";
+  }
+
+  function adminCall(pinValue, dayCount) {
+    return window.fetch(API + "odol_apps_admin_data", {
+      method: "POST",
+      headers: {
+        apikey: KEY,
+        Authorization: "Bearer " + KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ p_pin: pinValue, p_days: dayCount })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (body) {
+        return { ok: res.ok, status: res.status, body: body };
+      });
+    });
+  }
+
+  function isUnauthorized(res) {
+    return !res.ok && res.body && (res.body.code === "28000" || res.body.message === "unauthorized");
+  }
+
+  function load() {
+    if (busy || !pin) return;
+    busy = true;
+    pinGo.disabled = true;
+    errBox.classList.add("hide");
+    document.getElementById("refreshBtn").disabled = true;
+
+    adminCall(pin, days).then(function (res) {
+      if (res.ok && res.body && res.body.ok) {
+        lastData = res.body;
+        showDash();
+        paint(res.body);
+        return;
+      }
+      if (isUnauthorized(res)) {
+        setSession("");
+        pin = "";
+        showLock("비밀번호가 맞지 않습니다.");
+        return;
+      }
+      throw new Error("HTTP " + res.status);
+    }).catch(function (err) {
+      errBox.textContent = "통계를 불러오지 못했습니다. 잠시 뒤 새로고침을 눌러 주세요. (" + err.message + ")";
+      errBox.classList.remove("hide");
+    }).then(function () {
+      busy = false;
+      pinGo.disabled = false;
+      document.getElementById("refreshBtn").disabled = false;
+    });
+  }
+
+  function paint(data) {
+    var s = data.summary || {};
+    document.getElementById("cTodayVisitors").innerHTML = num(s.today_visitors) + "<small>명</small>";
+    document.getElementById("cTodayViews").textContent = "오늘 조회 " + num(s.today_views) + "회";
+    document.getElementById("cVisitors").innerHTML = num(s.visitors) + "<small>명</small>";
+    document.getElementById("cViews").innerHTML = num(s.views) + "<small>회</small>";
+    document.getElementById("cClicks").innerHTML = num(s.clicks) + "<small>회</small>";
+    document.getElementById("cPerVisitor").textContent =
+      s.visitors ? "1인당 " + (Math.round((s.views / s.visitors) * 10) / 10).toFixed(1) + "회" : "1인당 —";
+
+    if (s.first_seen) {
+      var f = new Date(s.first_seen);
+      document.getElementById("cFirstSeen").textContent =
+        "집계 시작 " + f.toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+    } else {
+      document.getElementById("cFirstSeen").textContent = "아직 없음";
+    }
+
+    var now = new Date();
+    stampEl.textContent = now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " 기준";
+
+    var trend = Array.isArray(data.trend) ? data.trend : [];
+    renderChart(trend);
+    renderTable(trend, data.today);
+    renderApps(data.apps || []);
+  }
+
+  function parseDay(iso) {
+    var p = String(iso || "").split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  function dayLabel(iso, withWeek) {
+    var d = parseDay(iso);
+    var base = (d.getMonth() + 1) + "." + String(d.getDate()).padStart(2, "0");
+    return withWeek ? base + " (" + WEEK[d.getDay()] + ")" : base;
+  }
+
+  function niceMax(value) {
+    var v = Math.max(Number(value) || 0, 1);
+    var exp = Math.pow(10, Math.floor(Math.log10(v / 4)));
+    var steps = [1, 2, 2.5, 5, 10];
+    for (var k = 0; k < steps.length; k++) {
+      var step = steps[k] * exp;
+      if (step * 4 >= v) return Math.round(step * 4);
+    }
+    return Math.ceil(v / 4) * 4;
+  }
+
+  function renderChart(trend) {
+    var width = Math.max(280, chartEl.clientWidth || 320);
+    var compact = width < 520;
+    var height = compact ? 186 : 236;
+    var padL = compact ? 30 : 36;
+    var padR = 8;
+    var padT = 12;
+    var padB = compact ? 22 : 26;
+    var plotW = width - padL - padR;
+    var plotH = height - padT - padB;
+
+    if (!trend.length) {
+      chartEl.innerHTML = '<div class="empty">아직 표시할 날짜가 없습니다.</div>';
+      return;
+    }
+
+
+    var maxVisitors = 0, maxViews = 0;
+    for (var i = 0; i < trend.length; i++) {
+      maxVisitors = Math.max(maxVisitors, Number(trend[i].visitors) || 0);
+      maxViews = Math.max(maxViews, Number(trend[i].views) || 0);
+    }
+    var top = niceMax(Math.max(maxVisitors, maxViews, 1));
+    var step = plotW / trend.length;
+    var barW = Math.max(3, Math.min(compact ? 16 : 30, step * 0.62));
+
+    function y(v) { return padT + plotH - (Number(v) || 0) / top * plotH; }
+    function cx(i) { return padL + step * (i + 0.5); }
+
+    var svg = [];
+    svg.push('<svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="일별 방문자와 조회수 그래프">');
+
+    for (var g = 0; g <= 4; g++) {
+      var gv = (top / 4) * g;
+      var gy = y(gv);
+      svg.push('<line class="grid" x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (width - padR) + '" y2="' + gy.toFixed(1) + '"></line>');
+      svg.push('<text class="ylab" x="' + (padL - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + num(Math.round(gv)) + "</text>");
+    }
+
+    for (var b = 0; b < trend.length; b++) {
+      var d = trend[b];
+      var isToday = b === trend.length - 1;
+      var bh = Number(d.visitors) > 0 ? Math.max(1.5, plotH - (y(d.visitors) - padT)) : 0;
+      var x = cx(b) - barW / 2;
+      var yTop = padT + plotH - bh;
+      if (bh > 0) {
+        svg.push('<rect class="bar" x="' + x.toFixed(1) + '" y="' + yTop.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="' + Math.min(3, barW / 2).toFixed(1) + '"></rect>');
+      }
+      var labelEvery = compact ? (trend.length > 20 ? 5 : trend.length > 8 ? 3 : 1) : (trend.length > 20 ? 3 : trend.length > 8 ? 2 : 1);
+      if (b % labelEvery === 0 || isToday) {
+        svg.push('<text class="xlab' + (isToday ? " is-today" : "") + '" x="' + cx(b).toFixed(1) + '" y="' + (height - 6) + '" text-anchor="middle">' + dayLabel(d.day) + "</text>");
+      }
+    }
+
+    var pts = [];
+    for (var k = 0; k < trend.length; k++) pts.push(cx(k).toFixed(1) + "," + y(trend[k].views).toFixed(1));
+    svg.push('<polyline class="line-data" points="' + pts.join(" ") + '"></polyline>');
+    for (var dj = 0; dj < trend.length; dj++) {
+      if (Number(trend[dj].views) > 0) {
+        svg.push('<circle class="dot" cx="' + cx(dj).toFixed(1) + '" cy="' + y(trend[dj].views).toFixed(1) + '" r="' + (trend.length > 20 ? 1.8 : 2.6) + '"></circle>');
+      }
+    }
+
+    svg.push("</svg>");
+    chartEl.innerHTML = svg.join("");
+  }
+
+  function renderTable(trend, today) {
+    if (!trend.length) {
+      rowsEl.innerHTML = '<tr><td colspan="3" class="empty">아직 표시할 날짜가 없습니다.</td></tr>';
+      return;
+    }
+    var rows = [];
+    for (var i = trend.length - 1; i >= 0; i--) {
+      var d = trend[i];
+      var isToday = d.day === today;
+      rows.push(
+        '<tr' + (isToday ? ' class="is-today"' : "") + ">" +
+        "<td>" + dayLabel(d.day, true) + (isToday ? " · 오늘" : "") + "</td>" +
+        "<td>" + num(d.visitors) + "</td>" +
+        "<td>" + num(d.views) + "</td>" +
+        "</tr>"
+      );
+    }
+    rowsEl.innerHTML = rows.join("");
+  }
+
+  function renderApps(apps) {
+    if (!apps.length) {
+      appRankEl.innerHTML = '<li><span class="rank">—</span><span class="name">아직 클릭 기록이 없습니다.</span></li>';
+      return;
+    }
+    var sorted = apps.slice().sort(function (a, b) {
+      var diff = (Number(b.clicks) || 0) - (Number(a.clicks) || 0);
+      if (diff !== 0) return diff;
+      return String(a.app_id).localeCompare(String(b.app_id));
+    });
+    var max = Math.max.apply(null, sorted.map(function (a) { return Number(a.clicks) || 0; }).concat([1]));
+    var out = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var a = sorted[i];
+      var clicks = Number(a.clicks) || 0;
+      var pct = Math.max(clicks > 0 ? 4 : 0, clicks / max * 100);
+      out.push(
+        '<li>' +
+          '<span class="rank">' + (i + 1) + "</span>" +
+          '<span class="name">' + (APP_NAMES[a.app_id] || a.app_id) + "</span>" +
+          '<span class="num">' + num(clicks) + "<small>회</small></span>" +
+          '<span class="track" aria-hidden="true"><span class="fill" style="width:' + pct.toFixed(1) + '%"></span></span>' +
+        "</li>"
+      );
+    }
+    appRankEl.innerHTML = out.join("");
+  }
+
+  /* ---- 이벤트 ---- */
+  lockForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var value = (pinInput.value || "").trim();
+    if (!value) {
+      lockMsg.textContent = "비밀번호를 입력해 주세요.";
+      pinInput.focus();
+      return;
+    }
+    pin = value;
+    lockMsg.textContent = "";
+    pinGo.disabled = true;
+
+    adminCall(pin, days).then(function (res) {
+      if (res.ok && res.body && res.body.ok) {
+        setSession(pin);
+        lastData = res.body;
+        showDash();
+        paint(res.body);
+        return;
+      }
+      if (isUnauthorized(res)) {
+        pin = "";
+        setSession("");
+        lockMsg.textContent = "비밀번호가 맞지 않습니다.";
+        pinInput.value = "";
+        try { pinInput.focus(); } catch (err) {}
+        return;
+      }
+      throw new Error("HTTP " + res.status);
+    }).catch(function (err) {
+      pin = "";
+      lockMsg.textContent = "지금은 확인할 수 없습니다. 잠시 뒤 다시 시도해 주세요. (" + err.message + ")";
+    }).then(function () {
+      pinGo.disabled = false;
+    });
+  });
+
+  pinInput.addEventListener("input", function () {
+    pinInput.value = pinInput.value.replace(/[^0-9]/g, "");
+    if (lockMsg.textContent) lockMsg.textContent = "";
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (btn) {
+    btn.addEventListener("click", function () {
+      var next = Number(btn.getAttribute("data-days")) || 7;
+      if (next === days) return;
+      days = next;
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      if (lastData && Array.isArray(lastData.trend) && lastData.trend.length === days) {
+        renderChart(lastData.trend);
+        renderTable(lastData.trend, lastData.today);
+        return;
+      }
+      load();
+    });
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", function () { load(); });
+
+  document.getElementById("lockBtn").addEventListener("click", function () {
+    setSession("");
+    pin = "";
+    lastData = null;
+    showLock("");
+  });
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (!lastData) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { renderChart(lastData.trend || []); }, 160);
+  });
+
+  /* ---- 시작 ---- */
+  var saved = getSession();
+  if (saved) {
+    pin = saved;
+    document.getElementById("refreshBtn").disabled = false;
+    load();
+  } else {
+    showLock("");
+  }
+})();
+</script>
+</body>
+</html>

@@ -784,8 +784,19 @@ img { max-width: 100%; display: block; }
   margin: 0;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
 }
+.foot-visits #visitStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.foot-visits .vseg { white-space: nowrap; }
+.foot-visits .vsep { opacity: 0.5; }
 .foot-contact {
   flex-basis: 100%;
   margin: 6px 0 0;

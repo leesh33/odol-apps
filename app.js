@@ -436,12 +436,17 @@
     return (isFinite(v) ? v : 0).toLocaleString("ko-KR");
   }
 
-  function paintVisits(visitors, views) {
+  /* 푸터: 오늘 N명 · 누적 N명 · 총 N회 (오늘 = 한국 시간 자정 기준) */
+  function paintVisits(today, visitors, views) {
     if (!visitSlot || typeof visitors !== "number") return;
     visitsPainted = true;
-    var out = fmt(visitors) + "명";
-    if (typeof views === "number" && views > visitors) out += " · " + fmt(views) + "회";
-    visitSlot.textContent = out;
+    var parts = [];
+    if (typeof today === "number") parts.push("오늘 " + fmt(today) + "명");
+    parts.push("누적 " + fmt(visitors) + "명");
+    if (typeof views === "number") parts.push("총 " + fmt(views) + "회");
+    visitSlot.innerHTML = parts.map(function (p) {
+      return '<span class="vseg">' + p + "</span>";
+    }).join('<span class="vsep" aria-hidden="true">·</span>');
   }
 
   var clickSlots = {};
@@ -474,7 +479,7 @@
     var visit = statsCall("odol_apps_visit", { p_visitor_id: getVisitorId() });
     if (visit) {
       visit.then(jsonOrNull).then(function (data) {
-        if (data && data.ok) paintVisits(data.visitors, data.views);
+        if (data && data.ok) paintVisits(data.today_visitors, data.visitors, data.views);
       }).catch(function () {});
     }
 
@@ -487,7 +492,7 @@
             paintClicks(appId, Number(data.clicks[appId] || 0));
           });
         }
-        if (!visitsPainted) paintVisits(data.visitors, data.views);
+        if (!visitsPainted) paintVisits(data.today_visitors, data.visitors, data.views);
       }).catch(function () {});
     }
   })();
