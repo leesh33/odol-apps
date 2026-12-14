@@ -25,7 +25,7 @@
 --      함수: anon·authenticated 실행 가능(익명 방문자를 세야 하므로).
 --      기존 앱 테이블(app_visits 등)은 건드리지 않습니다 — odol_apps_* 만 씁니다.
 --  · 클릭 수는 앱 id 로 나뉩니다:
---      'life-turn' | 'samguk-han-turn' | 'reelpin' | 'theko' | 'ggoripin' | 'sokboine'
+--      'footballcoach' | 'life-turn' | 'samguk-han-turn' | 'reelpin' | 'theko' | 'ggoripin' | 'sokboine'
 --  · 날짜 경계는 모두 한국 시간(Asia/Seoul) 자정입니다.
 --      (now() at time zone 'Asia/Seoul')::date
 -- ─────────────────────────────────────────────────────────────
@@ -46,10 +46,16 @@ create table if not exists public.odol_apps_clicks (
   first_click timestamptz not null default now(),
   last_click  timestamptz not null default now(),
   constraint odol_apps_clicks_app_check check (app_id in (
-    'life-turn', 'samguk-han-turn', 'reelpin', 'theko', 'ggoripin', 'sokboine'
+    'footballcoach', 'life-turn', 'samguk-han-turn', 'reelpin', 'theko', 'ggoripin', 'sokboine'
   )),
   constraint odol_apps_clicks_count_check check (clicks >= 0)
 );
+
+-- 새 앱(풋볼코치)을 더할 때는 이미 만들어진 표의 CHECK 도 함께 바꿔야 한다.
+alter table public.odol_apps_clicks drop constraint if exists odol_apps_clicks_app_check;
+alter table public.odol_apps_clicks add constraint odol_apps_clicks_app_check check (app_id in (
+  'footballcoach', 'life-turn', 'samguk-han-turn', 'reelpin', 'theko', 'ggoripin', 'sokboine'
+));
 
 -- 일별(한국 날짜) — 그날 방문한 기기 목록, 그날의 집계.
 create table if not exists public.odol_apps_daily_visitors (
@@ -171,7 +177,7 @@ declare
   v_app    text   := lower(btrim(coalesce(p_app_id, '')));
   v_clicks bigint := 0;
 begin
-  if v_app not in ('life-turn', 'samguk-han-turn', 'reelpin', 'theko', 'ggoripin', 'sokboine') then
+  if v_app not in ('footballcoach', 'life-turn', 'samguk-han-turn', 'reelpin', 'theko', 'ggoripin', 'sokboine') then
     raise exception 'unknown app_id' using errcode = '22023';
   end if;
 
@@ -273,7 +279,7 @@ begin
   select coalesce(jsonb_agg(to_jsonb(a) order by a.clicks desc, a.app_id), '[]'::jsonb) into v_apps
   from (
     select x.app_id, coalesce(c.clicks, 0)::bigint as clicks
-    from (values ('life-turn'), ('samguk-han-turn'), ('reelpin'),
+    from (values ('footballcoach'), ('life-turn'), ('samguk-han-turn'), ('reelpin'),
                  ('theko'), ('ggoripin'), ('sokboine')) as x(app_id)
     left join public.odol_apps_clicks c on c.app_id = x.app_id
   ) a;

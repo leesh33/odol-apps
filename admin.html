@@ -366,6 +366,7 @@
   var KEY = "sb_publishable_pLkbspw3eIAOO41uVSr-tA_9Asecqzq";
   var SESSION_KEY = "odolApps.admin.session.v1";   /* 잠금 해제 상태: 탭을 닫으면 사라진다 */
   var APP_NAMES = {
+    "footballcoach": "풋볼코치",
     "life-turn": "인생 한 턴",
     "samguk-han-turn": "삼국 한 턴",
     "reelpin": "릴스핀",
@@ -447,6 +448,40 @@
     return !res.ok && res.body && (res.body.code === "28000" || res.body.message === "unauthorized");
   }
 
+  /* 공개 통계 RPC — 앱별 클릭 수 지도만 받아 온다(관리 RPC 목록에 없는 앱도 여기엔 있다) */
+  function clickMap() {
+    return window.fetch(API + "odol_apps_stats", {
+      method: "POST",
+      headers: {
+        apikey: KEY,
+        Authorization: "Bearer " + KEY,
+        "Content-Type": "application/json"
+      },
+      body: "{}"
+    }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).then(function (body) {
+      return (body && body.clicks) || {};
+    }).catch(function () { return {}; });
+  }
+
+  /* 관리 RPC 목록과 앱 이름 표를 합친다 — 새 앱이 목록에 없어도 0 으로 보인다 */
+  function mergeApps(apps, map) {
+    var byId = {};
+    apps.forEach(function (a) {
+      if (a && a.app_id) byId[a.app_id] = Number(a.clicks) || 0;
+    });
+    Object.keys(APP_NAMES).forEach(function (id) {
+      if (!(id in byId)) byId[id] = 0;
+    });
+    Object.keys(map || {}).forEach(function (id) {
+      if (id in byId) byId[id] = Number(map[id]) || 0;
+    });
+    return Object.keys(byId).map(function (id) {
+      return { app_id: id, clicks: byId[id] };
+    });
+  }
+
   function load() {
     if (busy || !pin) return;
     busy = true;
@@ -456,10 +491,11 @@
 
     adminCall(pin, days).then(function (res) {
       if (res.ok && res.body && res.body.ok) {
-        lastData = res.body;
-        showDash();
-        paint(res.body);
-        return;
+        return clickMap().then(function (map) {
+          lastData = res.body;
+          showDash();
+          paint(res.body, map);
+        });
       }
       if (isUnauthorized(res)) {
         setSession("");
@@ -478,7 +514,7 @@
     });
   }
 
-  function paint(data) {
+  function paint(data, map) {
     var s = data.summary || {};
     document.getElementById("cTodayVisitors").innerHTML = num(s.today_visitors) + "<small>명</small>";
     document.getElementById("cTodayViews").textContent = "오늘 조회 " + num(s.today_views) + "회";
@@ -502,7 +538,7 @@
     var trend = Array.isArray(data.trend) ? data.trend : [];
     renderChart(trend);
     renderTable(trend, data.today);
-    renderApps(data.apps || []);
+    renderApps(mergeApps(data.apps || [], map || {}));
   }
 
   function parseDay(iso) {
@@ -658,10 +694,11 @@
     adminCall(pin, days).then(function (res) {
       if (res.ok && res.body && res.body.ok) {
         setSession(pin);
-        lastData = res.body;
-        showDash();
-        paint(res.body);
-        return;
+        return clickMap().then(function (map) {
+          lastData = res.body;
+          showDash();
+          paint(res.body, map);
+        });
       }
       if (isUnauthorized(res)) {
         pin = "";
