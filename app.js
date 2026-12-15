@@ -511,5 +511,38 @@
     }
   })();
 
+  /* ---- 맨 위로 (스크롤을 내리면 나타난다) ---- */
+  var toTop = document.getElementById("toTop");
+  if (toTop) {
+    var toTopOn = false;
+    function syncToTop() {
+      var on = (window.pageYOffset || document.documentElement.scrollTop || 0) > 420;
+      if (on === toTopOn) return;
+      toTopOn = on;
+      if (on) {
+        toTop.hidden = false;
+        window.requestAnimationFrame(function () { toTop.classList.add("is-on"); });
+      } else {
+        toTop.classList.remove("is-on");
+        toTop.hidden = true;
+      }
+    }
+    window.addEventListener("scroll", syncToTop, { passive: true });
+    toTop.addEventListener("transitionend", function () {
+      if (!toTopOn) toTop.hidden = true;
+    });
+    toTop.addEventListener("click", function () {
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof window.scrollTo === "function") {
+        window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+      } else {
+        window.scrollTo(0, 0);
+      }
+      var brand = document.querySelector(".brand");
+      if (brand) brand.focus({ preventScroll: true });
+    });
+    syncToTop();
+  }
+
   /* ---- marquee runs on CSS only ---- */
 })();
